@@ -32,7 +32,7 @@ export async function onRequest(context) {
 <html lang="id">
   <head>
     <meta charset="UTF-8">
-    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="${title}" />
     <meta name="twitter:description" content="video mp4." />
     <meta name="twitter:image" content="${image}" />
