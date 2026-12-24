@@ -5,7 +5,98 @@
     <style>body { font-family: sans-serif; max-width: 500px; margin: 50px auto; padding: 20px; }</style>
 </head>
 <body>
-    <h2>Admin Panel</h2>
+    <h2>Admin Panel</h2><!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel</title>
+    <style>
+        * { box-sizing: border-box; font-family: system-ui, sans-serif; }
+        body { max-width: 520px; margin: 40px auto; padding: 20px; background: #f4f6f8; color: #222; }
+        .card { background: #fff; padding: 24px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,.08); }
+        h2 { margin-top: 0; margin-bottom: 16px; }
+        input { width: 100%; padding: 10px 12px; margin-bottom: 12px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; }
+        button { width: 100%; padding: 12px; background: #111; color: #fff; border: 0; border-radius: 6px; font-size: 15px; cursor: pointer; }
+        button:disabled { opacity: .6; cursor: not-allowed; }
+        #result-area { margin-top: 18px; display: none; background: #f0fdf4; border: 1px solid #86efac; padding: 12px; border-radius: 6px; }
+        .row { display: flex; gap: 8px; }
+        .row input { margin-bottom: 0; }
+        .row button { width: auto; padding: 10px 14px; background: #16a34a; }
+        #msg { margin-top: 10px; font-size: 13px; color: #dc2626; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2>Admin Panel</h2>
+        <input type="text" id="name" placeholder="Nama Video">
+        <input type="text" id="access_code" placeholder="Kode Unik (contoh: vid001)">
+        <input type="text" id="video_url" placeholder="Link Video">
+        <input type="text" id="thumbnail_url" placeholder="Link Thumbnail">
+        <button id="saveBtn" onclick="saveData()">Simpan & Generate</button>
+        <div id="msg"></div>
+
+        <div id="result-area">
+            <p style="margin:0 0 8px; font-size:14px;">Link untuk Twitter:</p>
+            <div class="row">
+                <input type="text" id="final-link" readonly>
+                <button type="button" onclick="copyLink()">Copy</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="/config.js"></script>
+    <script>
+        const msgEl = document.getElementById('msg');
+        const btnEl = document.getElementById('saveBtn');
+
+        if (!window.CONFIG || !CONFIG.SUPABASE_URL || !CONFIG.SUPABASE_KEY) {
+            msgEl.textContent = "CONFIG tidak terbaca. Cek file /config.js";
+        }
+
+        const client = supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_KEY);
+
+        async function saveData() {
+            msgEl.textContent = "";
+            const name = document.getElementById('name').value.trim();
+            const code = document.getElementById('access_code').value.trim().replace(/\s+/g, '-');
+            const video_url = document.getElementById('video_url').value.trim();
+            const thumbnail_url = document.getElementById('thumbnail_url').value.trim();
+
+            if (!name || !code || !video_url) {
+                msgEl.textContent = "Nama video, kode unik, dan link video wajib diisi.";
+                return;
+            }
+
+            btnEl.disabled = true;
+            btnEl.textContent = "Menyimpan...";
+
+            const { error } = await client
+                .from('videos_list')
+                .insert([{ name, access_code: code, video_url, thumbnail_url }]);
+
+            btnEl.disabled = false;
+            btnEl.textContent = "Simpan & Generate";
+
+            if (error) {
+                msgEl.textContent = "Gagal: " + error.message;
+                return;
+            }
+
+            const link = `${window.location.origin}/video?folder=${encodeURIComponent(code)}`;
+            document.getElementById('final-link').value = link;
+            document.getElementById('result-area').style.display = "block";
+        }
+
+        function copyLink() {
+            const input = document.getElementById('final-link');
+            input.select();
+            navigator.clipboard?.writeText(input.value);
+        }
+    </script>
+</body>
+</html>
     <input type="text" id="name" placeholder="Nama Video">
     <input type="text" id="access_code" placeholder="Kode Unik">
     <input type="text" id="video_url" placeholder="Link Video">
